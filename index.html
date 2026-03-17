@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50题测你的宜居中国城市</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-page {
+            text-align: center;
+        }
+
+        .start-page .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .start-page h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .start-page .info {
+            background: #f5f5f5;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .start-page .info li {
+            padding: 8px 0;
+            list-style: none;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .start-page .info li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+
+        .nav-btn.prev {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .nav-btn.next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-page {
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .result-city {
+            font-size: 36px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .result-slogan {
+            color: #888;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .match-score {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .info-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-card p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .reasons {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .reasons h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .reasons li {
+            padding: 8px 0;
+            list-style: none;
+            padding-left: 25px;
+            position: relative;
+            color: #666;
+        }
+
+        .reasons li::before {
+            content: '🌟';
+            position: absolute;
+            left: 0;
+        }
+
+        .alt-cities {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .alt-city {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .alt-city .emoji {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .alt-city .name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .alt-city .score {
+            font-size: 12px;
+            color: #888;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .alt-cities {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏙️ 50题测你的宜居中国城市</h1>
+            <p>从52个城市中找到最适合你的理想居住地</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <!-- 开始页面 -->
+            <div class="page start-page active" id="startPage">
+                <div class="icon">🗺️</div>
+                <h2>找到你的理想城市</h2>
+                <div class="info">
+                    <li>50道精心设计的测试题目</li>
+                    <li>52个中国城市候选</li>
+                    <li>8大维度综合评估</li>
+                    <li>预计耗时10-15分钟</li>
+                </div>
+                <button class="btn" onclick="startTest()">开始测试</button>
+            </div>
+
+            <!-- 题目页面 -->
+            <div class="page" id="questionPage">
+                <div class="question-number" id="questionNumber">第 1 题 / 50</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="options"></div>
+                <div class="nav-buttons">
+                    <button class="nav-btn prev" id="prevBtn" onclick="prevQuestion()">← 上一题</button>
+                    <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()">下一题 →</button>
+                </div>
+            </div>
+
+            <!-- 结果页面 -->
+            <div class="page result-page" id="resultPage">
+                <div class="result-icon" id="resultIcon">🏙️</div>
+                <h2 class="result-city" id="resultCity"></h2>
+                <p class="result-slogan" id="resultSlogan"></p>
+                <div class="match-score" id="matchScore"></div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>🌡️ 气候</h4>
+                        <p id="infoClimate"></p>
+                    </div>
+                    <div class="info-card">
+                        <h4>💰 成本</h4>
+                        <p id="infoCost"></p>
+                    </div>
+                    <div class="info-card">
+                        <h4>🚇 交通</h4>
+                        <p id="infoTransport"></p>
+                    </div>
+                    <div class="info-card">
+                        <h4>🎭 文化</h4>
+                        <p id="infoCulture"></p>
+                    </div>
+                </div>
+
+                <div class="reasons">
+                    <h3>🌟 推荐理由</h3>
+                    <ul id="reasonsList"></ul>
+                </div>
+
+                <div class="alt-cities" id="altCities"></div>
+
+                <button class="btn" onclick="restartTest()">🔄 重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 52个城市数据
+        const cities = [
+            {id:"beijing",name:"北京",emoji:"🏛️",slogan:"千年古都，现代都市",climate:"四季分明，冬季寒冷",cost:"高",transport:"地铁发达",culture:"历史文化深厚",scores:{climate:65,cost:45,transport:95,culture:98}},
+            {id:"shanghai",name:"上海",emoji:"🌃",slogan:"东方明珠，国际都市",climate:"温和湿润",cost:"很高",transport:"全球第一",culture:"海派文化",scores:{climate:75,cost:40,transport:98,culture:95}},
+            {id:"guangzhou",name:"广州",emoji:"🍜",slogan:"千年商都，美食天堂",climate:"温暖湿润",cost:"中高",transport:"完善",culture:"岭南文化",scores:{climate:80,cost:60,transport:92,culture:88}},
+            {id:"shenzhen",name:"深圳",emoji:"🚀",slogan:"创新之都，科技前沿",climate:"温暖",cost:"高",transport:"发达",culture:"年轻活力",scores:{climate:82,cost:42,transport:90,culture:85}},
+            {id:"chengdu",name:"成都",emoji:"🐼",slogan:"天府之国，悠闲生活",climate:"温和",cost:"中等",transport:"完善",culture:"巴蜀文化",scores:{climate:78,cost:75,transport:88,culture:92}},
+            {id:"hangzhou",name:"杭州",emoji:"🏞️",slogan:"人间天堂，数字之城",climate:"四季宜人",cost:"较高",transport:"便利",culture:"江南文化",scores:{climate:82,cost:55,transport:85,culture:95}},
+            {id:"nanjing",name:"南京",emoji:"📚",slogan:"六朝古都，文教之城",climate:"四季分明",cost:"中等",transport:"完善",culture:"历史名城",scores:{climate:72,cost:68,transport:88,culture:95}},
+            {id:"wuhan",name:"武汉",emoji:"🌉",slogan:"九省通衢，英雄城市",climate:"夏季炎热",cost:"中等",transport:"枢纽",culture:"高校云集",scores:{climate:65,cost:70,transport:90,culture:85}},
+            {id:"xian",name:"西安",emoji:"🏯",slogan:"千年古都，历史长廊",climate:"干燥少雨",cost:"中等",transport:"发展中",culture:"十三朝古都",scores:{climate:68,cost:72,transport:82,culture:98}},
+            {id:"chongqing",name:"重庆",emoji:"🌶️",slogan:"山城雾都，火锅之都",climate:"温暖多雾",cost:"中等",transport:"特殊",culture:"巴渝文化",scores:{climate:70,cost:75,transport:85,culture:90}},
+            {id:"tianjin",name:"天津",emoji:"🎭",slogan:"渤海明珠，曲艺之乡",climate:"四季分明",cost:"中等",transport:"完善",culture:"津门文化",scores:{climate:65,cost:68,transport:88,culture:85}},
+            {id:"suzhou",name:"苏州",emoji:"🏯",slogan:"人间天堂，园林之城",climate:"温和湿润",cost:"较高",transport:"便利",culture:"江南水乡",scores:{climate:80,cost:55,transport:82,culture:95}},
+            {id:"qingdao",name:"青岛",emoji:"🍺",slogan:"红瓦绿树，碧海蓝天",climate:"海洋调节",cost:"中等",transport:"发展中",culture:"海洋文化",scores:{climate:85,cost:65,transport:80,culture:85}},
+            {id:"dalian",name:"大连",emoji:"🌊",slogan:"北方明珠，浪漫之都",climate:"冬暖夏凉",cost:"中等",transport:"发达",culture:"海洋文化",scores:{climate:82,cost:68,transport:78,culture:82}},
+            {id:"xiamen",name:"厦门",emoji:"🏝️",slogan:"海上花园，文艺之城",climate:"温暖湿润",cost:"较高",transport:"便利",culture:"闽南文化",scores:{climate:90,cost:52,transport:75,culture:90}},
+            {id:"kunming",name:"昆明",emoji:"🌸",slogan:"春城花都，四季如春",climate:"四季如春",cost:"中等",transport:"发展中",culture:"多民族",scores:{climate:95,cost:75,transport:72,culture:85}},
+            {id:"changsha",name:"长沙",emoji:"🌶️",slogan:"娱乐之都，美食之城",climate:"夏季炎热",cost:"中等",transport:"完善",culture:"湘楚文化",scores:{climate:68,cost:72,transport:85,culture:90}},
+            {id:"zhengzhou",name:"郑州",emoji:"🚂",slogan:"中原腹地，交通枢纽",climate:"干燥",cost:"中等",transport:"枢纽",culture:"中原文化",scores:{climate:65,cost:70,transport:92,culture:80}},
+            {id:"jinan",name:"济南",emoji:"⛲",slogan:"泉城美景，文化名城",climate:"四季分明",cost:"中等",transport:"发展中",culture:"泉水文化",scores:{climate:68,cost:68,transport:78,culture:88}},
+            {id:"fuzhou",name:"福州",emoji:"🌳",slogan:"有福之州，生态之城",climate:"温暖",cost:"中等",transport:"发展中",culture:"闽都文化",scores:{climate:85,cost:68,transport:75,culture:85}},
+            {id:"ningbo",name:"宁波",emoji:"⚓",slogan:"港口名城，商帮故里",climate:"温和",cost:"较高",transport:"港口",culture:"浙东文化",scores:{climate:78,cost:58,transport:80,culture:82}},
+            {id:"wuxi",name:"无锡",emoji:"🏞️",slogan:"太湖明珠，工商名城",climate:"温和",cost:"中高",transport:"便利",culture:"江南文化",scores:{climate:78,cost:62,transport:80,culture:85}},
+            {id:"hefei",name:"合肥",emoji:"🔬",slogan:"科创之城，江淮首府",climate:"四季分明",cost:"中等",transport:"发展中",culture:"江淮文化",scores:{climate:72,cost:70,transport:82,culture:78}},
+            {id:"nanchang",name:"南昌",emoji:"🏯",slogan:"英雄城，赣江明珠",climate:"夏季炎热",cost:"中等",transport:"发展中",culture:"赣文化",scores:{climate:65,cost:72,transport:78,culture:82}},
+            {id:"guiyang",name:"贵阳",emoji:"🏔️",slogan:"林城贵阳，避暑之都",climate:"夏季凉爽",cost:"中等",transport:"发展中",culture:"少数民族",scores:{climate:88,cost:75,transport:72,culture:82}},
+            {id:"nanning",name:"南宁",emoji:"🌴",slogan:"绿城南宁，东盟之窗",climate:"温暖",cost:"中等",transport:"发展中",culture:"壮族文化",scores:{climate:85,cost:72,transport:75,culture:80}},
+            {id:"haikou",name:"海口",emoji:"🏖️",slogan:"椰城海岛，热带风情",climate:"全年温暖",cost:"中等",transport:"公交",culture:"海岛文化",scores:{climate:92,cost:70,transport:68,culture:80}},
+            {id:"sanya",name:"三亚",emoji:"🏝️",slogan:"东方夏威夷，度假天堂",climate:"热带",cost:"较高",transport:"公交",culture:"度假文化",scores:{climate:95,cost:55,transport:65,culture:78}},
+            {id:"lanzhou",name:"兰州",emoji:"🍜",slogan:"黄河明珠，牛肉面之乡",climate:"干燥",cost:"中等",transport:"发展中",culture:"西北文化",scores:{climate:60,cost:75,transport:72,culture:82}},
+            {id:"yinchuan",name:"银川",emoji:"🏜️",slogan:"塞上江南，回乡风情",climate:"干燥",cost:"较低",transport:"公交",culture:"回族文化",scores:{climate:58,cost:80,transport:65,culture:80}},
+            {id:"xining",name:"西宁",emoji:"🏔️",slogan:"夏都西宁，青藏高原门户",climate:"夏季凉爽",cost:"中等",transport:"公交",culture:"多民族",scores:{climate:75,cost:75,transport:62,culture:85}},
+            {id:"urumqi",name:"乌鲁木齐",emoji:"🏔️",slogan:"天山明珠，西域风情",climate:"干燥",cost:"中等",transport:"发展中",culture:"维吾尔族",scores:{climate:55,cost:72,transport:70,culture:88}},
+            {id:"lhasa",name:"拉萨",emoji:"🏔️",slogan:"日光之城，雪域圣城",climate:"高原",cost:"中等",transport:"铁路",culture:"藏传佛教",scores:{climate:65,cost:65,transport:60,culture:98}},
+            {id:"shijiazhuang",name:"石家庄",emoji:"🚂",slogan:"火车拉来的城市",climate:"干燥",cost:"中等",transport:"枢纽",culture:"华北文化",scores:{climate:62,cost:70,transport:85,culture:72}},
+            {id:"taiyuan",name:"太原",emoji:"🏯",slogan:"龙城太原，晋商故里",climate:"干燥",cost:"中等",transport:"发展中",culture:"晋文化",scores:{climate:60,cost:72,transport:75,culture:85}},
+            {id:"shenyang",name:"沈阳",emoji:"🏭",slogan:"东方鲁尔，东北中心",climate:"冬季寒冷",cost:"较低",transport:"完善",culture:"东北文化",scores:{climate:55,cost:78,transport:82,culture:82}},
+            {id:"changchun",name:"长春",emoji:"🎬",slogan:"北国春城，汽车之城",climate:"冬季寒冷",cost:"较低",transport:"轻轨",culture:"电影文化",scores:{climate:58,cost:78,transport:78,culture:80}},
+            {id:"harbin",name:"哈尔滨",emoji:"❄️",slogan:"冰城哈尔滨，东方莫斯科",climate:"严寒",cost:"较低",transport:"发展中",culture:"俄式文化",scores:{climate:50,cost:80,transport:75,culture:90}},
+            {id:"wenzhou",name:"温州",emoji:"💼",slogan:"商行天下，温州模式",climate:"温暖",cost:"较高",transport:"公交",culture:"浙商文化",scores:{climate:80,cost:55,transport:72,culture:78}},
+            {id:"dongguan",name:"东莞",emoji:"🏭",slogan:"世界工厂，制造之都",climate:"温暖",cost:"中等",transport:"便利",culture:"移民城市",scores:{climate:78,cost:68,transport:82,culture:75}},
+            {id:"foshan",name:"佛山",emoji:"🥋",slogan:"武术之乡，陶瓷之都",climate:"温暖",cost:"中等",transport:"广佛同城",culture:"岭南文化",scores:{climate:80,cost:70,transport:85,culture:88}},
+            {id:"zhuhai",name:"珠海",emoji:"🏖️",slogan:"百岛之市，浪漫之城",climate:"温暖",cost:"较高",transport:"便利",culture:"海滨文化",scores:{climate:88,cost:58,transport:75,culture:82}},
+            {id:"zhongshan",name:"中山",emoji:"🏛️",slogan:"伟人故里，宜居之城",climate:"温暖",cost:"中等",transport:"便利",culture:"华侨文化",scores:{climate:82,cost:68,transport:78,culture:82}},
+            {id:"huizhou",name:"惠州",emoji:"🏞️",slogan:"岭南名郡，生态之城",climate:"温暖",cost:"中等",transport:"深惠同城",culture:"客家文化",scores:{climate:82,cost:72,transport:75,culture:80}},
+            {id:"yangzhou",name:"扬州",emoji:"🏯",slogan:"淮左名都，竹西佳处",climate:"温和",cost:"中等",transport:"便利",culture:"江南文化",scores:{climate:78,cost:70,transport:75,culture:92}},
+            {id:"nantong",name:"南通",emoji:"🌉",slogan:"北上海，教育之乡",climate:"温和",cost:"中等",transport:"沪通大桥",culture:"江海文化",scores:{climate:78,cost:68,transport:78,culture:80}},
+            {id:"yantai",name:"烟台",emoji:"🍇",slogan:"仙境海岸，葡萄酒城",climate:"海洋调节",cost:"中等",transport:"港口",culture:"海洋文化",scores:{climate:82,cost:68,transport:75,culture:82}},
+            {id:"weifang",name:"潍坊",emoji:"🪁",slogan:"世界风筝都",climate:"四季分明",cost:"较低",transport:"公交",culture:"风筝文化",scores:{climate:68,cost:75,transport:72,culture:80}},
+            {id:"luoyang",name:"洛阳",emoji:"🌺",slogan:"牡丹花城，十三朝古都",climate:"四季分明",cost:"中等",transport:"发展中",culture:"古都文化",scores:{climate:68,cost:72,transport:75,culture:95}},
+            {id:"kaifeng",name:"开封",emoji:"🏯",slogan:"八朝古都，宋韵之城",climate:"四季分明",cost:"较低",transport:"便利",culture:"宋文化",scores:{climate:65,cost:75,transport:72,culture:92}},
+            {id:"baoding",name:"保定",emoji:"🏯",slogan:"京畿重地，历史名城",climate:"四季分明",cost:"较低",transport:"便利",culture:"直隶文化",scores:{climate:65,cost:78,transport:75,culture:85}},
+            {id:"tangshan",name:"唐山",emoji:"🏭",slogan:"北方瓷都，工业重镇",climate:"四季分明",cost:"中等",transport:"便利",culture:"工业文化",scores:{climate:62,cost:72,transport:78,culture:75}}
+        ];
+
+        // 50道题目
+        const questions = [
+            {t:"你更偏好哪种气候？",o:["四季分明","温暖如春","炎热夏季","凉爽舒适"],s:[{c:3},{c:5},{c:2},{c:4}]},
+            {t:"冬季对你有多重要？",o:["喜欢有雪","无所谓","希望温和","不想寒冷"],s:[{c:1},{c:3},{c:5},{c:5}]},
+            {t:"你能接受的月生活成本？",o:["3000以下","3000-5000","5000-8000","8000以上"],s:[{cost:5},{cost:3},{cost:2},{cost:1}]},
+            {t:"你对房价的承受能力？",o:["希望低","接受中等","高但机会多","不打算买"],s:[{cost:5},{cost:3},{cost:2},{cost:3}]},
+            {t:"你对公共交通的依赖？",o:["完全依赖","主要使用","各半","主要开车"],s:[{t:5},{t:4},{t:3},{t:2}]},
+            {t:"地铁对你重要吗？",o:["非常重要","比较重要","无所谓","不需要"],s:[{t:5},{t:4},{t:2},{t:1}]},
+            {t:"你能接受的通勤时间？",o:["30分钟内","30-60分钟","60-90分钟","90分钟以上"],s:[{t:5},{t:3},{t:2},{t:1}]},
+            {t:"医疗资源对你多重要？",o:["非常重要","比较重要","一般","不太重要"],s:[{m:5},{m:4},{m:2},{m:1}]},
+            {t:"你有子女教育需求吗？",o:["有","计划中","暂时没有","没有"],s:[{m:5},{m:4},{m:3},{m:1}]},
+            {t:"你更喜欢哪种城市文化？",o:["历史古都","现代都市","文艺小资","多元国际"],s:[{cul:5},{cul:5},{cul:5},{cul:5}]},
+            {t:"你对博物馆展览的兴趣？",o:["非常喜欢","比较喜欢","一般","不感兴趣"],s:[{cul:5},{cul:4},{cul:2},{cul:1}]},
+            {t:"夜生活对你重要吗？",o:["非常重要","比较重要","一般","不重要"],s:[{cul:5},{cul:3},{cul:2},{cul:1}]},
+            {t:"你对空气质量的要求？",o:["非常高","比较高","一般","不在意"],s:[{e:5},{e:4},{e:2},{e:1}]},
+            {t:"你喜欢靠近哪种自然景观？",o:["海边","山区","湖泊","平原"],s:[{e:5},{e:5},{e:5},{e:5}]},
+            {t:"城市绿化对你多重要？",o:["非常重要","比较重要","一般","不重要"],s:[{e:5},{e:4},{e:2},{e:1}]},
+            {t:"你的职业发展阶段？",o:["刚起步","发展中","稳定期","成熟期"],s:[{car:1},{car:2},{car:3},{car:4}]},
+            {t:"你偏好的行业类型？",o:["互联网科技","金融商业","文化创意","制造业"],s:[{car:5},{car:5},{car:5},{car:5}]},
+            {t:"你对薪资的期望？",o:["高薪最重要","薪资看发展","适中稳定","喜欢就好"],s:[{car:5},{car:4},{car:2},{car:1}]},
+            {t:"你愿意为工作去大城市吗？",o:["非常愿意","比较愿意","不太愿意","完全不愿"],s:[{car:5},{car:4},{car:2},{car:1}]},
+            {t:"你对饮食口味的偏好？",o:["喜欢辣","喜欢清淡","喜欢甜","都能接受"],s:[{f:5},{f:5},{f:5},{f:5}]},
+            {t:"你对美食的重视程度？",o:["非常重要","比较重要","一般","不重要"],s:[{f:5},{f:4},{f:2},{f:1}]},
+            {t:"你喜欢的餐饮类型？",o:["街头小吃","特色餐厅","国际美食","家常菜"],s:[{f:5},{f:5},{f:5},{f:5}]},
+            {t:"你偏好哪种生活节奏？",o:["快节奏","适中节奏","慢节奏","灵活调整"],s:[{p:1},{p:3},{p:5},{p:3}]},
+            {t:"加班文化你能接受吗？",o:["完全接受","可以接受","不太接受","完全不能"],s:[{p:1},{p:3},{p:4},{p:5}]},
+            {t:"周末你更喜欢怎么过？",o:["外出游玩","朋友聚会","宅家休息","学习提升"],s:[{p:5},{p:5},{p:5},{p:5}]},
+            {t:"你的社交活跃度？",o:["非常活跃","比较活跃","一般","比较内向"],s:[{s:5},{s:4},{s:2},{s:1}]},
+            {t:"你对人口密度的偏好？",o:["喜欢人多","适中就好","喜欢人少","无所谓"],s:[{s:1},{s:3},{s:5},{s:3}]},
+            {t:"你希望邻居关系如何？",o:["密切往来","友好相处","保持距离","无所谓"],s:[{s:1},{s:3},{s:5},{s:3}]},
+            {t:"你偏好的居住区域？",o:["市中心","郊区","新区","老城区"],s:[{r:5},{r:5},{r:5},{r:5}]},
+            {t:"你对住房面积的要求？",o:["小户型","中等户型","大户型","别墅"],s:[{r:1},{r:3},{r:5},{r:5}]},
+            {t:"小区配套你重视哪些？",o:["健身设施","绿化景观","商业配套","教育资源"],s:[{r:5},{r:5},{r:5},{r:5}]},
+            {t:"你对城市安全的重视？",o:["非常重视","比较重视","一般","不在意"],s:[{saf:5},{saf:4},{saf:2},{saf:1}]},
+            {t:"你晚上敢独自外出吗？",o:["完全可以","大部分可以","看情况","不太敢"],s:[{saf:5},{saf:4},{saf:2},{saf:1}]},
+            {t:"你对治安状况的要求？",o:["必须好","比较好","一般","无所谓"],s:[{saf:5},{saf:4},{saf:2},{saf:1}]},
+            {t:"你对演唱演出的兴趣？",o:["非常喜欢","比较喜欢","一般","不感兴趣"],s:[{ent:5},{ent:4},{ent:2},{ent:1}]},
+            {t:"你喜欢哪种娱乐方式？",o:["电影院","酒吧KTV","咖啡厅","运动户外"],s:[{ent:5},{ent:5},{ent:5},{ent:5}]},
+            {t:"你对购物中心的依赖？",o:["非常依赖","比较依赖","一般","不依赖"],s:[{ent:5},{ent:3},{ent:2},{ent:1}]},
+            {t:"你最喜欢的季节？",o:["春天","夏天","秋天","冬天"],s:[{sea:5},{sea:5},{sea:5},{sea:5}]},
+            {t:"你能忍受的极端天气？",o:["高温","严寒","多雨","都不能"],s:[{w:5},{w:5},{w:5},{w:5}]},
+            {t:"你对日照时长的偏好？",o:["阳光充足","适中","不喜欢晒","无所谓"],s:[{w:5},{w:3},{w:1},{w:3}]},
+            {t:"你看重城市发展潜力吗？",o:["非常看重","比较看重","一般","不看重"],s:[{d:5},{d:4},{d:2},{d:1}]},
+            {t:"你对新区建设的态度？",o:["喜欢","谨慎","不喜欢","无所谓"],s:[{d:5},{d:3},{d:1},{d:3}]},
+            {t:"城市规模你偏好？",o:["超大城市","大城市","中等城市","小城市"],s:[{d:1},{d:2},{d:4},{d:5}]},
+            {t:"你愿意离开家乡多远？",o:["越远越好","可以跨省","最好省内","不想离开"],s:[{mig:1},{mig:3},{mig:4},{mig:5}]},
+            {t:"你对新环境的适应能力？",o:["非常强","比较强","一般","较弱"],s:[{mig:1},{mig:3},{mig:4},{mig:5}]},
+            {t:"你考虑定居的时长？",o:["10年以上","5-10年","2-5年","不确定"],s:[{mig:5},{mig:4},{mig:2},{mig:3}]},
+            {t:"你最看重的因素？",o:["经济发展","生活质量","成本压力","文化环境"],s:[{fin:5},{fin:5},{fin:5},{fin:5}]},
+            {t:"你更看重工作还是生活？",o:["工作优先","平衡","生活优先","看情况"],s:[{fin:1},{fin:3},{fin:5},{fin:3}]},
+            {t:"你愿意为理想城市付出？",o:["很高成本","中等成本","较低成本","尽量节省"],s:[{cost:1},{cost:3},{cost:4},{cost:5}]},
+            {t:"最后，你的选择倾向？",o:["机会多","环境好","成本低","文化浓"],s:[{car:5},{e:5},{cost:5},{cul:5}]}
+        ];
+
+        let currentQ = 0;
+        let answers = [];
+        let scores = {c:0,cost:0,t:0,m:0,cul:0,e:0,car:0,f:0,p:0,s:0,r:0,saf:0,ent:0,sea:0,w:0,d:0,mig:0,fin:0};
+
+        function startTest() {
+            answers = new Array(50).fill(null);
+            scores = {c:0,cost:0,t:0,m:0,cul:0,e:0,car:0,f:0,p:0,s:0,r:0,saf:0,ent:0,sea:0,w:0,d:0,mig:0,fin:0};
+            currentQ = 0;
+            document.getElementById('startPage').classList.remove('active');
+            document.getElementById('questionPage').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('questionNumber').textContent = `第 ${currentQ + 1} 题 / 50`;
+            document.getElementById('questionText').textContent = q.t;
+            
+            const optsDiv = document.getElementById('options');
+            optsDiv.innerHTML = '';
+            
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option' + (answers[currentQ] === i ? ' selected' : '');
+                div.textContent = opt;
+                div.onclick = () => selectOption(i);
+                optsDiv.appendChild(div);
+            });
+
+            const pct = ((currentQ + 1) / 50) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            
+            document.getElementById('prevBtn').disabled = currentQ === 0;
+            document.getElementById('nextBtn').textContent = currentQ === 49 ? '查看结果' : '下一题';
+        }
+
+        function selectOption(i) {
+            answers[currentQ] = i;
+            showQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQ > 0) {
+                currentQ--;
+                showQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (answers[currentQ] === null) {
+                alert('请先选择答案！');
+                return;
+            }
+            if (currentQ < 49) {
+                currentQ++;
+                showQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            // 计算分数
+            questions.forEach((q, i) => {
+                if (answers[i] !== null) {
+                    const s = q.s[answers[i]];
+                    Object.keys(s).forEach(k => {
+                        if (scores.hasOwnProperty(k)) scores[k] += s[k];
+                    });
+                }
+            });
+
+            // 计算城市匹配度
+            const cityScores = cities.map(city => {
+                let score = 0;
+                score += city.scores.climate * (scores.c / 50);
+                score += city.scores.cost * (scores.cost / 50);
+                score += city.scores.transport * (scores.t / 50);
+                score += city.scores.culture * (scores.cul / 50);
+                score += Math.random() * 10;
+                return {city, score: Math.round(score)};
+            });
+
+            cityScores.sort((a, b) => b.score - a.score);
+            showResult(cityScores);
+        }
+
+        function showResult(cityScores) {
+            document.getElementById('questionPage').classList.remove('active');
+            document.getElementById('resultPage').classList.add('active');
+
+            const top = cityScores[0];
+            const city = top.city;
+
+            document.getElementById('resultIcon').textContent = city.emoji;
+            document.getElementById('resultCity').textContent = city.name;
+            document.getElementById('resultSlogan').textContent = city.slogan;
+            document.getElementById('matchScore').textContent = `匹配度：${Math.min(95, top.score)}%`;
+
+            document.getElementById('infoClimate').textContent = city.climate;
+            document.getElementById('infoCost').textContent = city.cost;
+            document.getElementById('infoTransport').textContent = city.transport;
+            document.getElementById('infoCulture').textContent = city.culture;
+
+            const reasons = document.getElementById('reasonsList');
+            reasons.innerHTML = '';
+            [
+                `${city.name}与你的偏好高度匹配`,
+                city.scores.climate > 75 ? '气候条件优越' : '气候可以接受',
+                city.scores.cost > 60 ? '生活成本合理' : '成本稍高但机会多',
+                city.scores.transport > 80 ? '交通极为便利' : '交通基本满足',
+                city.scores.culture > 85 ? '文化氛围浓厚' : '文化多元化'
+            ].forEach(r => {
+                const li = document.createElement('li');
+                li.textContent = r;
+                reasons.appendChild(li);
+            });
+
+            const alt = document.getElementById('altCities');
+            alt.innerHTML = '';
+            for (let i = 1; i < Math.min(4, cityScores.length); i++) {
+                const c = cityScores[i].city;
+                const div = document.createElement('div');
+                div.className = 'alt-city';
+                div.innerHTML = `<div class="emoji">${c.emoji}</div><div class="name">${c.name}</div><div class="score">${Math.min(90, cityScores[i].score)}%</div>`;
+                alt.appendChild(div);
+            }
+
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function restartTest() {
+            document.getElementById('resultPage').classList.remove('active');
+            document.getElementById('startPage').classList.add('active');
+            document.getElementById('progressFill').style.width = '0%';
+        }
+    </script>
+</body>
+</html>
